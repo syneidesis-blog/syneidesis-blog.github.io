@@ -13,6 +13,10 @@
     --linha: #A9C5C0;
 }
 
+* {
+    box-sizing: border-box;
+}
+
 /* ===== AUTENTICAÇÃO ===== */
 
 .form-autenticacao {
@@ -74,8 +78,6 @@
     text-indent: 0;
 }
 
-
-
 .menu-symbol {
     display: flex;
     align-items: center;
@@ -84,7 +86,6 @@
     height: 100%;
     font-size: 23px;
 }
-
 
 @media (max-width: 768px) {
     .form-autenticacao {
@@ -122,7 +123,12 @@ html.menu-inicial-recolhido #idioma-pt {
 
 html.menu-inicial-recolhido #idioma-en {
     left: calc(50% - 25px);
-    top: 60px;
+    top: 40px;
+}
+
+html.menu-inicial-recolhido #idioma-es {
+    left: calc(50% - 25px);
+    top: 80px;
 }
 
 html.menu-inicial-recolhido body {
@@ -139,13 +145,12 @@ html.menu-inicial-recolhido body {
     }
 }
 
-* {
-    box-sizing: border-box;
-}
+/* ===== CORPO ===== */
 
 body {
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 280px;
+    min-height: 100vh;
     background-color: var(--fundo);
     color: var(--verde-escuro);
     font-family: Arial, Helvetica, sans-serif;
@@ -210,14 +215,13 @@ nav > a:hover {
 /* ===== CONTEÚDO PRINCIPAL ===== */
 
 main {
-    width: 95%;
-    max-width: 1100px;
-    min-height: 70vh;
-    margin: auto;
-    padding: 25px 25px 50px;
+    width: min(100% - 60px, 1100px);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 35px 30px 50px;
     background-color: var(--painel);
     box-shadow: 0 2px 12px #263D3A30;
-    border-radius: 0 0 10px 10px;
+    border-radius: 0;
 }
 
 main > h1 {
@@ -480,8 +484,10 @@ p {
 /* ===== RODAPÉ ===== */
 
 footer {
+    width: min(100% - 60px, 1100px);
     min-height: 35px;
-    padding: 10px;
+    margin: 0 auto;
+    padding: 15px;
     background-color: var(--verde-escuro);
     color: var(--texto-claro);
     font-family: Arial, Helvetica, sans-serif;
@@ -532,6 +538,9 @@ footer {
         font-size: 28px;
     }
 }
+
+/* ===== LINKS PESSOAIS ===== */
+
 .links-pessoais {
     display: flex;
     flex-direction: column;
@@ -556,8 +565,6 @@ footer {
     background-color: var(--painel);
 }
 
-
-
 /* ===== SELETOR DE IDIOMA ===== */
 
 .idioma {
@@ -580,7 +587,6 @@ footer {
 .separador-idioma {
     color: var(--texto-claro);
 }
-
 
 /* ===== MENU LATERAL SYNEIDESIS ===== */
 
@@ -619,6 +625,9 @@ footer {
     flex: 0 0 22px;
     width: 22px;
     height: 22px;
+    min-width: 22px;
+    font-size: 21px;
+    text-align: center;
 }
 
 .menu-icon img {
@@ -672,46 +681,11 @@ footer {
     transform: none;
 }
 
-.menu-icon {
-    min-width: 22px;
-    font-size: 21px;
-    text-align: center;
-}
-
 .menu-label {
     white-space: nowrap;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-}
-
-.sidebar .idiomas {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-}
-
-.sidebar .idiomas > a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    margin: 0;
-    line-height: 1;
-}
-
-.sidebar:not(.recolhida) .idiomas {
-    gap: 25px;
-}
-
-.sidebar:not(.recolhida) .idiomas > a + a {
-    margin-left: 25px !important;
-}
-
-/* ===== ANIMAÇÃO DAS BANDEIRAS ===== */
+/* ===== ÁREA DAS BANDEIRAS ===== */
 
 .sidebar-bottom {
     position: relative;
@@ -721,52 +695,71 @@ footer {
     margin-top: auto;
 }
 
+.sidebar .idiomas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
 .sidebar-bottom a {
     position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 50px;
-    height: 50px;
+    height: 35px;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    text-decoration: none;
     transition: left 0.5s ease, top 0.5s ease;
 }
 
 .sidebar-bottom img {
-    width: 50px;
-    height: 50px;
+    display: block;
+    width: 46px;
+    height: 30px;
     object-fit: contain;
+    border-radius: 2px;
 }
 
 /* Menu recolhido */
 
-.sidebar.recolhida #idioma-pt {
+.sidebar.recolhida #idioma-pt,
+html.menu-inicial-recolhido #idioma-pt {
     left: calc(50% - 25px);
     top: 0;
 }
 
-.sidebar.recolhida #idioma-en {
+.sidebar.recolhida #idioma-en,
+html.menu-inicial-recolhido #idioma-en {
     left: calc(50% - 25px);
-    top: 60px;
+    top: 40px;
+}
+
+.sidebar.recolhida #idioma-es,
+html.menu-inicial-recolhido #idioma-es {
+    left: calc(50% - 25px);
+    top: 80px;
 }
 
 /* Menu expandido */
 
 .sidebar:not(.recolhida) #idioma-pt {
-    left: calc(50% - 60px);
+    left: calc(50% - 75px);
     top: 30px;
 }
 
 .sidebar:not(.recolhida) #idioma-en {
-    left: calc(50% + 10px);
+    left: calc(50% - 25px);
     top: 30px;
 }
 
-.sidebar .idiomas img {
-    display: block;
-    width: 20px;
-    height: 14px;
-    object-fit: contain;
-    border-radius: 2px;
+.sidebar:not(.recolhida) #idioma-es {
+    left: calc(50% + 25px);
+    top: 30px;
 }
 
 /* ===== MENU RECOLHIDO ===== */
@@ -792,79 +785,11 @@ footer {
     display: none;
 }
 
-.sidebar.recolhida .idiomas {
-    flex-direction: column;
-    align-items: center;
-}
-
 /* ===== ÁREA DE CONTEÚDO ===== */
 
-
-body {
-    margin: 0;
-    padding: 0 0 0 280px;
-    min-height: 100vh;
-    background-color: var(--fundo);
-    color: var(--verde-escuro);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-main {
-    width: min(100% - 60px, 1100px);
-    min-height: 100vh;
-    margin: 0 auto;
-    padding: 35px 30px 50px;
-    background-color: var(--painel);
-    box-shadow: 0 2px 12px #263D3A30;
-    border-radius: 0;
-}
-
-footer {
-    width: min(100% - 60px, 1100px);
-    margin: 0 auto;
-    padding: 15px;
-    background-color: var(--verde-escuro);
-    color: var(--texto-claro);
-    font-size: 13px;
-    text-align: center;
-}
-
-@media (max-width: 768px) {
-    body {
-        padding-left: 85px;
-    }
-
-    main {
-        width: 100%;
-        padding: 25px 15px 40px;
-    }
-
-    footer {
-        width: 100%;
-    }
-}
-
 body.menu-recolhido {
     padding-left: 105px;
 }
-
-@media (max-width: 768px) {
-    body.menu-recolhido {
-        padding-left: 85px;
-    }
-}
-
-
-body.menu-recolhido {
-    padding-left: 105px;
-}
-
-@media (max-width: 768px) {
-    body.menu-recolhido {
-        padding-left: 85px;
-    }
-}
-
 
 /* ===== IDENTIDADE DO SITE ===== */
 
@@ -909,7 +834,6 @@ body.menu-recolhido {
     margin-bottom: 8px;
 }
 
-
 /* ===== PÁGINA ATIVA NO MENU ===== */
 
 .sidebar .menu > a[aria-current="page"] {
@@ -921,7 +845,6 @@ body.menu-recolhido {
 .sidebar .menu > a[aria-current="page"] .menu-icon {
     color: var(--linha);
 }
-
 
 /* ===== AJUSTES PARA CELULARES ===== */
 
@@ -976,9 +899,24 @@ body.menu-recolhido {
     footer {
         width: 100%;
     }
+
+    /* Bandeiras no menu expandido do celular */
+
+    .sidebar:not(.recolhida) #idioma-pt {
+        left: calc(50% - 75px);
+        top: 30px;
+    }
+
+    .sidebar:not(.recolhida) #idioma-en {
+        left: calc(50% - 25px);
+        top: 30px;
+    }
+
+    .sidebar:not(.recolhida) #idioma-es {
+        left: calc(50% + 25px);
+        top: 30px;
+    }
 }
-
-
 
 /* ===== COMENTÁRIOS ===== */
 
@@ -1084,6 +1022,26 @@ body.menu-recolhido {
     text-indent: 0;
 }
 
+/* ===== AÇÕES DOS COMENTÁRIOS ===== */
+
+.acoes-comentario {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.acoes-comentario > button {
+    display: block !important;
+    position: static !important;
+    align-self: flex-start;
+    width: auto;
+    margin: 8px 0 0;
+    padding: 4px 0;
+    float: none !important;
+    text-align: left;
+}
+
 @media (max-width: 768px) {
     #comentarios {
         margin-top: 35px;
@@ -1107,10 +1065,11 @@ body.menu-recolhido {
         align-self: flex-start;
         margin: 8px 0 0;
     }
+
     .comentario-publico > button {
         display: block;
         width: fit-content;
-        margin: 8px 0 0 0;
+        margin: 8px 0 0;
         float: none;
         text-align: left;
     }
@@ -1119,23 +1078,11 @@ body.menu-recolhido {
         width: 100%;
     }
 }
-
-/* ===== AÇÕES DOS COMENTÁRIOS ===== */
-
-.acoes-comentario {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
+#idioma-pt img,
+#idioma-en img {
+    transform: scale(1.3);
 }
 
-.acoes-comentario > button {
-    display: block !important;
-    position: static !important;
-    align-self: flex-start;
-    width: auto;
-    margin: 8px 0 0;
-    padding: 4px 0;
-    float: none !important;
-    text-align: left;
+#idioma-es img {
+    transform: scale(1.3);
 }

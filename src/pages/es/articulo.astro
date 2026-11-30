@@ -1,0 +1,570 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+
+<Base title="Article | Syneidesis" lang="es">
+    <article id="conteudo-artigo"></article>
+
+    <section id="comentarios">
+        <h2>Comments</h2>
+
+        <div id="lista-comentarios">Loading comments...</div>
+
+        <h3>Leave a comment</h3>
+
+        <form id="form-comentario">
+            <label for="nome-comentario">Name</label>
+            <input id="nome-comentario" type="text" maxlength="60" required />
+
+            <label for="texto-comentario">Comment</label>
+            <textarea
+                id="texto-comentario"
+                maxlength="3000"
+                required
+            ></textarea>
+
+            <button type="submit">Submit comment</button>
+        </form>
+
+        <p id="status-comentarios" role="status"></p>
+    </section>
+
+    <script
+        is:inline
+        src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
+    ></script>
+    <script is:inline src="/js/markdown.js"></script>
+
+    <script is:inline>
+        const API = "https://api.syneidesis.com.br";
+
+        const parametros = new URLSearchParams(window.location.search);
+        const categoria = parametros.get("categoria");
+        const texto = parametros.get("texto");
+        const categorias = ["articles", "poems"];
+        const slugValido = texto && /^[a-z0-9-]+$/.test(texto);
+
+        const formulario = document.querySelector("#form-comentario");
+        const lista = document.querySelector("#lista-comentarios");
+        const status = document.querySelector("#status-comentarios");
+
+        let usuarioAutenticado = null;
+
+        async function verificarSessao() {
+            try {
+                const resposta = await fetch(`${API}/api/auth/get-session`, {
+                    credentials: "include",
+                });
+
+                const sessao = await resposta.json();
+
+                if (sessao?.user) {
+                    usuarioAutenticado =
+                        sessao.user.username || sessao.user.name;
+
+                    const campoNome =
+                        document.querySelector("#nome-comentario");
+
+                    campoNome.value = usuarioAutenticado;
+                    campoNome.readOnly = true;
+                }
+            } catch {
+                usuarioAutenticado = null;
+            }
+        }
+
+        if (categorias.includes(categoria) && slugValido) {
+            carregarArtigo(`/en/${categoria}/${texto}.md`);
+
+            const post = `${categoria}/${texto}`;
+
+            async function carregarComentarios() {
+                try {
+                    const resposta = await fetch(
+                        `${API}/comments?post=${encodeURIComponent(post)}`,
+                        {
+                            credentials: "include",
+                        },
+                    );
+
+                    if (!resposta.ok) throw new Error();
+
+                    const dados = await resposta.json();
+                    lista.replaceChildren();
+
+                    if (dados.comments.length === 0) {
+                        lista.textContent = "There are no comments yet.";
+                        return;
+                    }
+
+                    const comentariosPorId = new Map();
+
+                    dados.comments.forEach((comentario) => {
+                        comentariosPorId.set(comentario.id, {
+                            ...comentario,
+                            respostas: [],
+                        });
+                    });
+
+                    const comentariosPrincipais = [];
+
+                    comentariosPorId.forEach((comentario) => {
+                        const pai = comentariosPorId.get(comentario.parent_id);
+
+                        if (pai) {
+                            pai.respostas.push(comentario);
+                        } else {
+                            comentariosPrincipais.push(comentario);
+                        }
+                    });
+
+                    function criarComentario(comentario) {
+                        const artigo = document.createElement("article");
+                        artigo.className = "comentario-publico";
+
+                        const cabecalho = document.createElement("div");
+                        cabecalho.className = "cabecalho-comentario";
+
+                        const avatarContainer = document.createElement("div");
+                        avatarContainer.className = "avatar-comentario";
+
+                        if (comentario.author_image) {
+                            const avatar = document.createElement("img");
+                            avatar.src = comentario.author_image;
+                            avatar.alt = `Photo of ${comentario.author_name}`;
+
+                            avatarContainer.append(avatar);
+                        } else {
+                            avatarContainer.innerHTML = `
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="8" r="4"></circle>
+                                    <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8H4z"></path>
+                                </svg>
+                            `;
+
+                            avatarContainer.setAttribute(
+                                "aria-label",
+                                "Default avatar",
+                            );
+                        }
+
+                        const nome = document.createElement("h3");
+                        nome.textContent = comentario.author_name;
+
+                        cabecalho.append(avatarContainer, nome);
+
+                        const conteudo = document.createElement("p");
+                        conteudo.textContent = comentario.content;
+
+                        const data = document.createElement("small");
+
+                        const dataComentario = new Date(
+                            comentario.created_at.replace(" ", "T") + "Z",
+                        );
+
+                        data.textContent =
+                            dataComentario.toLocaleDateString("en-US");
+
+                        const botaoResponder = document.createElement("button");
+                        botaoResponder.type = "button";
+                        botaoResponder.textContent = "Reply";
+
+                        const areaResposta = document.createElement("div");
+                        areaResposta.hidden = true;
+
+                        botaoResponder.addEventListener("click", () => {
+                            areaResposta.hidden = !areaResposta.hidden;
+                        });
+
+                        const formularioResposta =
+                            document.createElement("form");
+
+                        formularioResposta.className = "form-resposta";
+
+                        const campoNome = document.createElement("input");
+                        campoNome.type = "text";
+                        campoNome.maxLength = 60;
+                        campoNome.placeholder = "Your name";
+                        campoNome.required = true;
+
+                        if (usuarioAutenticado) {
+                            campoNome.value = usuarioAutenticado;
+                            campoNome.readOnly = true;
+                        }
+
+                        const campoTexto = document.createElement("textarea");
+                        campoTexto.maxLength = 3000;
+                        campoTexto.placeholder = "Write your reply...";
+                        campoTexto.required = true;
+
+                        const enviar = document.createElement("button");
+                        enviar.type = "submit";
+                        enviar.textContent = "Submit reply";
+
+                        formularioResposta.append(
+                            campoNome,
+                            campoTexto,
+                            enviar,
+                        );
+
+                        formularioResposta.addEventListener(
+                            "submit",
+                            async (evento) => {
+                                evento.preventDefault();
+
+                                enviar.disabled = true;
+                                status.textContent = "Submitting reply...";
+
+                                try {
+                                    const resposta = await fetch(
+                                        `${API}/comments`,
+                                        {
+                                            method: "POST",
+                                            credentials: "include",
+                                            headers: {
+                                                "Content-Type":
+                                                    "application/json",
+                                            },
+                                            body: JSON.stringify({
+                                                post,
+                                                name: campoNome.value,
+                                                content: campoTexto.value,
+                                                parent_id: comentario.id,
+                                            }),
+                                        },
+                                    );
+
+                                    const dados = await resposta.json();
+
+                                    if (!resposta.ok) {
+                                        throw new Error(
+                                            dados.error ||
+                                                "Error submitting reply.",
+                                        );
+                                    }
+
+                                    formularioResposta.reset();
+                                    areaResposta.hidden = true;
+
+                                    if (usuarioAutenticado) {
+                                        campoNome.value = usuarioAutenticado;
+                                    }
+
+                                    status.textContent =
+                                        "Reply submitted! It will appear after approval.";
+                                } catch (erro) {
+                                    status.textContent = erro.message;
+                                } finally {
+                                    enviar.disabled = false;
+                                }
+                            },
+                        );
+
+                        areaResposta.append(formularioResposta);
+
+                        const acoesComentario = document.createElement("div");
+                        acoesComentario.className = "acoes-comentario";
+
+                        acoesComentario.append(data, botaoResponder);
+
+                        // Only allow users to delete their own comments.
+                        if (comentario.can_delete) {
+                            const botaoExcluir =
+                                document.createElement("button");
+
+                            botaoExcluir.type = "button";
+                            botaoExcluir.textContent = "Delete";
+                            botaoExcluir.className = "botao-excluir";
+
+                            botaoExcluir.addEventListener("click", async () => {
+                                const confirmado = window.confirm(
+                                    "Are you sure you want to delete this comment?",
+                                );
+
+                                if (!confirmado) return;
+
+                                botaoExcluir.disabled = true;
+                                status.textContent = "Deleting comment...";
+
+                                try {
+                                    const resposta = await fetch(
+                                        `${API}/comments/${comentario.id}`,
+                                        {
+                                            method: "DELETE",
+                                            credentials: "include",
+                                        },
+                                    );
+
+                                    const resultado = await resposta.json();
+
+                                    if (!resposta.ok) {
+                                        throw new Error(
+                                            resultado.error ||
+                                                "Unable to delete comment.",
+                                        );
+                                    }
+
+                                    status.textContent = "Comment deleted.";
+
+                                    await carregarComentarios();
+                                } catch (erro) {
+                                    status.textContent = erro.message;
+                                    botaoExcluir.disabled = false;
+                                }
+                            });
+
+                            acoesComentario.append(botaoExcluir);
+                        }
+
+                        acoesComentario.append(areaResposta);
+
+                        artigo.append(cabecalho, conteudo, acoesComentario);
+
+                        if (comentario.respostas.length > 0) {
+                            const respostas = document.createElement("div");
+                            respostas.className = "respostas-comentario";
+
+                            comentario.respostas.forEach((resposta) => {
+                                respostas.append(criarComentario(resposta));
+                            });
+
+                            artigo.append(respostas);
+                        }
+
+                        return artigo;
+                    }
+
+                    comentariosPrincipais.forEach((comentario) => {
+                        lista.append(criarComentario(comentario));
+                    });
+                } catch {
+                    lista.textContent = "Unable to load comments.";
+                }
+            }
+
+            formulario.addEventListener("submit", async (evento) => {
+                evento.preventDefault();
+
+                const nome = document.querySelector("#nome-comentario").value;
+
+                const conteudo =
+                    document.querySelector("#texto-comentario").value;
+
+                status.textContent = "Submitting comment...";
+
+                try {
+                    const resposta = await fetch(`${API}/comments`, {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            post,
+                            name: nome,
+                            content: conteudo,
+                        }),
+                    });
+
+                    const dados = await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            dados.error || "Error submitting comment.",
+                        );
+                    }
+
+                    formulario.reset();
+
+                    if (usuarioAutenticado) {
+                        document.querySelector("#nome-comentario").value =
+                            usuarioAutenticado;
+                    }
+
+                    status.textContent =
+                        "Comment submitted! It will appear after approval.";
+                } catch (erro) {
+                    status.textContent = erro.message;
+                }
+            });
+
+            async function iniciarComentarios() {
+                await verificarSessao();
+                await carregarComentarios();
+            }
+
+            iniciarComentarios();
+        } else {
+            document.querySelector("#conteudo-artigo").textContent =
+                "Article not found.";
+
+            document.querySelector("#comentarios").hidden = true;
+        }
+    </script>
+
+    <style>
+        #comentarios {
+            max-width: 800px;
+            margin: 50px auto;
+        }
+
+        :global(.comentario-publico) {
+            margin: 20px 0;
+            padding: 16px;
+            border: 1px solid var(--verde-suave);
+            border-left: 4px solid var(--verde-medio);
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        :global(.cabecalho-comentario) {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        :global(.cabecalho-comentario h3) {
+            margin: 0;
+        }
+
+        :global(.avatar-comentario) {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            max-width: 42px;
+            min-height: 42px;
+            max-height: 42px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #c4d2d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--verde-suave);
+        }
+
+        :global(.avatar-comentario img) {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        :global(.avatar-comentario svg) {
+            width: 27px;
+            height: 27px;
+            fill: #49645d;
+        }
+
+        :global(.comentario-publico h3) {
+            margin-top: 0;
+        }
+
+        :global(.comentario-publico p) {
+            white-space: pre-wrap;
+        }
+
+        :global(.comentario-publico small) {
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        :global(.respostas-comentario) {
+            margin: 18px 0 0 20px;
+            padding-left: 14px;
+            border-left: 2px solid var(--verde-suave);
+        }
+
+        :global(.form-resposta) {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        #comentarios input,
+        #comentarios textarea,
+        #comentarios button {
+            padding: 10px;
+            font: inherit;
+        }
+
+        #comentarios textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        #comentarios button {
+            cursor: pointer;
+        }
+
+        #form-comentario {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #comentarios button {
+            font-family: inherit;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        :global(.acoes-comentario > button) {
+            padding: 4px 0;
+            margin-top: 4px;
+            margin-right: 12px;
+            color: var(--verde-medio);
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--verde-suave);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 0.95rem;
+            font-style: italic;
+            letter-spacing: 0.3px;
+            transition:
+                color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        :global(.acoes-comentario > button:hover) {
+            color: var(--verde-escuro);
+            border-color: var(--verde-escuro);
+        }
+
+        :global(.acoes-comentario > .botao-excluir) {
+            color: #a33b3b;
+            border-bottom-color: #d9aaaa;
+        }
+
+        :global(.acoes-comentario > .botao-excluir:hover) {
+            color: #7d2020;
+            border-bottom-color: #7d2020;
+        }
+
+        :global(.form-resposta button),
+        #form-comentario button {
+            align-self: flex-start;
+            padding: 10px 18px;
+            color: var(--texto-claro);
+            background: var(--verde-escuro);
+            border: 1px solid var(--verde-escuro);
+            border-radius: 6px;
+        }
+
+        :global(.form-resposta button:hover),
+        #form-comentario button:hover {
+            background: var(--verde-medio);
+            border-color: var(--verde-medio);
+        }
+    </style>
+</Base>

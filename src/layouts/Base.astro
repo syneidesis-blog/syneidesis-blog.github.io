@@ -39,53 +39,134 @@ const menus = {
         ["Subscribe", "/en/correspondentia/"],
         ["Account", "/en/account/"],
     ],
+    es: [
+        ["Inicio", "/es/"],
+        ["Artículos", "/es/articulos/"],
+        ["Poemas", "/es/poemas/"],
+        ["Galería", "/es/galeria/"],
+        ["Álbum", "/es/fotos/"],
+        ["Filmoteca", "/es/filmoteca/"],
+        ["Biblioteca", "/es/biblioteca/"],
+        ["Sobre", "/es/sobre/"],
+        ["Suscribirse", "/es/correspondentia/"],
+        ["Cuenta", "/es/cuenta/"],
+    ],
 };
 
-const idioma = lang === "en" ? "en" : "pt";
+const idioma = ["en", "es"].includes(lang) ? lang : "pt";
 
 const canonicalUrl = new URL(Astro.url.pathname, "https://syneidesis.com.br")
     .href;
 
 const equivalencias = {
-    "/": { pt: "/", en: "/en/" },
-    "/artigos": { pt: "/artigos/", en: "/en/articles/" },
-    "/poemas": { pt: "/poemas/", en: "/en/poems/" },
-    "/desenhos": { pt: "/desenhos/", en: "/en/drawings/" },
-    "/fotos": { pt: "/fotos/", en: "/en/photos/" },
-    "/destaques": { pt: "/destaques/", en: "/en/highlights/" },
-    "/leituras": { pt: "/leituras/", en: "/en/readings/" },
-    "/sobre": { pt: "/sobre/", en: "/en/about/" },
+    "/": { pt: "/", en: "/en/", es: "/es/" },
+    "/artigos": { pt: "/artigos/", en: "/en/articles/", es: "/es/articulos/" },
+    "/poemas": { pt: "/poemas/", en: "/en/poems/", es: "/es/poemas/" },
+    "/desenhos": { pt: "/desenhos/", en: "/en/drawings/", es: "/es/galeria/" },
+    "/fotos": { pt: "/fotos/", en: "/en/photos/", es: "/es/fotos/" },
+    "/destaques": {
+        pt: "/destaques/",
+        en: "/en/highlights/",
+        es: "/es/filmoteca/",
+    },
+    "/leituras": {
+        pt: "/leituras/",
+        en: "/en/readings/",
+        es: "/es/biblioteca/",
+    },
+    "/sobre": { pt: "/sobre/", en: "/en/about/", es: "/es/sobre/" },
     "/correspondentia": {
         pt: "/correspondentia/",
         en: "/en/correspondentia/",
+        es: "/es/correspondentia/",
     },
     "/conta": {
         pt: "/conta/",
         en: "/en/account/",
+        es: "/es/cuenta/",
     },
     "/artigo.html": {
         pt: "/artigo.html",
         en: "/en/article.html",
+        es: "/es/articulo.html",
     },
-    "/en": { pt: "/", en: "/en/" },
-    "/en/articles": { pt: "/artigos/", en: "/en/articles/" },
-    "/en/poems": { pt: "/poemas/", en: "/en/poems/" },
-    "/en/drawings": { pt: "/desenhos/", en: "/en/drawings/" },
-    "/en/photos": { pt: "/fotos/", en: "/en/photos/" },
-    "/en/highlights": { pt: "/destaques/", en: "/en/highlights/" },
-    "/en/readings": { pt: "/leituras/", en: "/en/readings/" },
-    "/en/about": { pt: "/sobre/", en: "/en/about/" },
+    "/en": { pt: "/", en: "/en/", es: "/es/" },
+    "/en/articles": {
+        pt: "/artigos/",
+        en: "/en/articles/",
+        es: "/es/articulos/",
+    },
+    "/en/poems": { pt: "/poemas/", en: "/en/poems/", es: "/es/poemas/" },
+    "/en/drawings": {
+        pt: "/desenhos/",
+        en: "/en/drawings/",
+        es: "/es/galeria/",
+    },
+    "/en/photos": { pt: "/fotos/", en: "/en/photos/", es: "/es/fotos/" },
+    "/en/highlights": {
+        pt: "/destaques/",
+        en: "/en/highlights/",
+        es: "/es/filmoteca/",
+    },
+    "/en/readings": {
+        pt: "/leituras/",
+        en: "/en/readings/",
+        es: "/es/biblioteca/",
+    },
+    "/en/about": { pt: "/sobre/", en: "/en/about/", es: "/es/sobre/" },
     "/en/correspondentia": {
         pt: "/correspondentia/",
         en: "/en/correspondentia/",
+        es: "/es/correspondentia/",
     },
     "/en/account": {
         pt: "/conta/",
         en: "/en/account/",
+        es: "/es/cuenta/",
     },
     "/en/article.html": {
         pt: "/artigo.html",
         en: "/en/article.html",
+        es: "/es/articulo.html",
+    },
+    "/es": { pt: "/", en: "/en/", es: "/es/" },
+    "/es/articulos": {
+        pt: "/artigos/",
+        en: "/en/articles/",
+        es: "/es/articulos/",
+    },
+    "/es/poemas": { pt: "/poemas/", en: "/en/poems/", es: "/es/poemas/" },
+    "/es/galeria": {
+        pt: "/desenhos/",
+        en: "/en/drawings/",
+        es: "/es/galeria/",
+    },
+    "/es/fotos": { pt: "/fotos/", en: "/en/photos/", es: "/es/fotos/" },
+    "/es/filmoteca": {
+        pt: "/destaques/",
+        en: "/en/highlights/",
+        es: "/es/filmoteca/",
+    },
+    "/es/biblioteca": {
+        pt: "/leituras/",
+        en: "/en/readings/",
+        es: "/es/biblioteca/",
+    },
+    "/es/sobre": { pt: "/sobre/", en: "/en/about/", es: "/es/sobre/" },
+    "/es/correspondentia": {
+        pt: "/correspondentia/",
+        en: "/en/correspondentia/",
+        es: "/es/correspondentia/",
+    },
+    "/es/cuenta": {
+        pt: "/conta/",
+        en: "/en/account/",
+        es: "/es/cuenta/",
+    },
+    "/es/articulo.html": {
+        pt: "/artigo.html",
+        en: "/en/article.html",
+        es: "/es/articulo.html",
     },
 };
 
@@ -93,32 +174,37 @@ const caminhoAtual = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const rotas = equivalencias[caminhoAtual] || {
     pt: "/",
     en: "/en/",
+    es: "/es/",
 };
 
 const caminhoPT = rotas.pt;
 const caminhoEN = rotas.en;
+const caminhoES = rotas.es;
 
 const rotaAtiva =
     caminhoAtual === "/artigo.html"
         ? "/artigos"
         : caminhoAtual === "/en/article.html"
           ? "/en/articles"
-          : caminhoAtual;
+          : caminhoAtual === "/es/articulo.html"
+            ? "/es/articulos"
+            : caminhoAtual;
 
 const parametros = new URLSearchParams(Astro.url.search);
 
 const categorias = {
-    articles: "artigos",
-    poems: "poemas",
-    artigos: "articles",
-    poemas: "poems",
+    articles: { pt: "artigos", en: "articles", es: "articulos" },
+    artigos: { pt: "artigos", en: "articles", es: "articulos" },
+    articulos: { pt: "artigos", en: "articles", es: "articulos" },
+    poems: { pt: "poemas", en: "poems", es: "poemas" },
+    poemas: { pt: "poemas", en: "poems", es: "poemas" },
 };
 
 if (parametros.has("categoria")) {
     const categoria = categorias[parametros.get("categoria")];
 
     if (categoria) {
-        parametros.set("categoria", categoria);
+        parametros.set("categoria", categoria[idioma]);
     }
 }
 
@@ -126,7 +212,7 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
 ---
 
 <!doctype html>
-<html lang={idioma === "en" ? "en" : "pt-BR"}>
+<html lang={idioma === "pt" ? "pt-BR" : idioma}>
     <head>
         <meta charset="UTF-8" />
         <meta
@@ -226,22 +312,42 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
                         alt="English"
                     />
                 </a>
+
+                <a
+                    id="idioma-es"
+                    href={`${caminhoES}${busca}`}
+                    aria-label="English"
+                    aria-current={idioma === "es" ? "page" : undefined}
+                >
+                    <img src="/imagens/es.png" alt="Español" />
+                </a>
             </div>
         </aside>
 
         <main>
             <div class="site-intro">
-                <a href={idioma === "en" ? "/en/" : "/"}>
+                <a
+                    href={
+                        idioma === "en"
+                            ? "/en/"
+                            : idioma === "es"
+                              ? "/es/"
+                              : "/"
+                    }
+                >
                     <img
                         class="site-intro-logo"
                         src="/imagens/title.png"
                         alt="Syneidesis"
                     />
                 </a>
+
                 <p>
                     {idioma === "en"
                         ? "Philosophy, art and culture"
-                        : "Filosofia, arte e cultura"}
+                        : idioma === "es"
+                          ? "Filosofía, arte y cultura"
+                          : "Filosofia, arte e cultura"}
                 </p>
 
                 <div class="site-intro-linha"></div>
@@ -253,50 +359,161 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
         <footer>
             {idioma === "en"
                 ? "© 2026 Syneidesis. All rights reserved."
-                : "© 2026 Syneidesis. Todos os direitos reservados."}
+                : idioma === "es"
+                  ? "© 2026 Syneidesis. Todos los derechos reservados."
+                  : "© 2026 Syneidesis. Todos os direitos reservados."}
         </footer>
 
         <script is:inline>
             const equivalenciasIdioma = {
-                "/": { pt: "/", en: "/en/" },
-                "/artigos": { pt: "/artigos/", en: "/en/articles/" },
-                "/poemas": { pt: "/poemas/", en: "/en/poems/" },
-                "/desenhos": { pt: "/desenhos/", en: "/en/drawings/" },
-                "/fotos": { pt: "/fotos/", en: "/en/photos/" },
-                "/destaques": { pt: "/destaques/", en: "/en/highlights/" },
-                "/leituras": { pt: "/leituras/", en: "/en/readings/" },
-                "/sobre": { pt: "/sobre/", en: "/en/about/" },
+                "/": { pt: "/", en: "/en/", es: "/es/" },
+                "/artigos": {
+                    pt: "/artigos/",
+                    en: "/en/articles/",
+                    es: "/es/articulos/",
+                },
+                "/poemas": {
+                    pt: "/poemas/",
+                    en: "/en/poems/",
+                    es: "/es/poemas/",
+                },
+                "/desenhos": {
+                    pt: "/desenhos/",
+                    en: "/en/drawings/",
+                    es: "/es/galeria/",
+                },
+                "/fotos": {
+                    pt: "/fotos/",
+                    en: "/en/photos/",
+                    es: "/es/fotos/",
+                },
+                "/destaques": {
+                    pt: "/destaques/",
+                    en: "/en/highlights/",
+                    es: "/es/filmoteca/",
+                },
+                "/leituras": {
+                    pt: "/leituras/",
+                    en: "/en/readings/",
+                    es: "/es/biblioteca/",
+                },
+                "/sobre": { pt: "/sobre/", en: "/en/about/", es: "/es/sobre/" },
                 "/correspondentia": {
                     pt: "/correspondentia/",
                     en: "/en/correspondentia/",
+                    es: "/es/correspondentia/",
                 },
                 "/conta": {
                     pt: "/conta/",
                     en: "/en/account/",
+                    es: "/es/cuenta/",
                 },
                 "/artigo.html": {
                     pt: "/artigo.html",
                     en: "/en/article.html",
+                    es: "/es/articulo.html",
                 },
-                "/en": { pt: "/", en: "/en/" },
-                "/en/articles": { pt: "/artigos/", en: "/en/articles/" },
-                "/en/poems": { pt: "/poemas/", en: "/en/poems/" },
-                "/en/drawings": { pt: "/desenhos/", en: "/en/drawings/" },
-                "/en/photos": { pt: "/fotos/", en: "/en/photos/" },
-                "/en/highlights": { pt: "/destaques/", en: "/en/highlights/" },
-                "/en/readings": { pt: "/leituras/", en: "/en/readings/" },
-                "/en/about": { pt: "/sobre/", en: "/en/about/" },
+                "/en": { pt: "/", en: "/en/", es: "/es/" },
+                "/en/articles": {
+                    pt: "/artigos/",
+                    en: "/en/articles/",
+                    es: "/es/articulos/",
+                },
+                "/en/poems": {
+                    pt: "/poemas/",
+                    en: "/en/poems/",
+                    es: "/es/poemas/",
+                },
+                "/en/drawings": {
+                    pt: "/desenhos/",
+                    en: "/en/drawings/",
+                    es: "/es/galeria/",
+                },
+                "/en/photos": {
+                    pt: "/fotos/",
+                    en: "/en/photos/",
+                    es: "/es/fotos/",
+                },
+                "/en/highlights": {
+                    pt: "/destaques/",
+                    en: "/en/highlights/",
+                    es: "/es/filmoteca/",
+                },
+                "/en/readings": {
+                    pt: "/leituras/",
+                    en: "/en/readings/",
+                    es: "/es/biblioteca/",
+                },
+                "/en/about": {
+                    pt: "/sobre/",
+                    en: "/en/about/",
+                    es: "/es/sobre/",
+                },
                 "/en/correspondentia": {
                     pt: "/correspondentia/",
                     en: "/en/correspondentia/",
+                    es: "/es/correspondentia/",
                 },
                 "/en/account": {
                     pt: "/conta/",
                     en: "/en/account/",
+                    es: "/es/cuenta/",
                 },
                 "/en/article.html": {
                     pt: "/artigo.html",
                     en: "/en/article.html",
+                    es: "/es/articulo.html",
+                },
+                "/es": { pt: "/", en: "/en/", es: "/es/" },
+                "/es/articulos": {
+                    pt: "/artigos/",
+                    en: "/en/articles/",
+                    es: "/es/articulos/",
+                },
+                "/es/poemas": {
+                    pt: "/poemas/",
+                    en: "/en/poems/",
+                    es: "/es/poemas/",
+                },
+                "/es/galeria": {
+                    pt: "/desenhos/",
+                    en: "/en/drawings/",
+                    es: "/es/galeria/",
+                },
+                "/es/fotos": {
+                    pt: "/fotos/",
+                    en: "/en/photos/",
+                    es: "/es/fotos/",
+                },
+                "/es/filmoteca": {
+                    pt: "/destaques/",
+                    en: "/en/highlights/",
+                    es: "/es/filmoteca/",
+                },
+                "/es/biblioteca": {
+                    pt: "/leituras/",
+                    en: "/en/readings/",
+                    es: "/es/biblioteca/",
+                },
+                "/es/sobre": {
+                    pt: "/sobre/",
+                    en: "/en/about/",
+                    es: "/es/sobre/",
+                },
+                "/es/correspondentia": {
+                    pt: "/correspondentia/",
+                    en: "/en/correspondentia/",
+                    es: "/es/correspondentia/",
+                },
+                "/es/cuenta": {
+                    pt: "/conta/",
+                    en: "/en/account/",
+                    es: "/es/cuenta/",
+                },
+                "/es/articulo.html": {
+                    pt: "/artigo.html",
+                    en: "/en/article.html",
+                    es: "/es/articulo.html",
                 },
             };
 
@@ -304,16 +521,18 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
             const rotas = equivalenciasIdioma[caminho] || {
                 pt: "/",
                 en: "/en/",
+                es: "/es/",
             };
 
             const categoriasIdioma = {
-                articles: "artigos",
-                poems: "poemas",
-                artigos: "articles",
-                poemas: "poems",
+                articles: { pt: "artigos", en: "articles", es: "articulos" },
+                artigos: { pt: "artigos", en: "articles", es: "articulos" },
+                articulos: { pt: "artigos", en: "articles", es: "articulos" },
+                poems: { pt: "poemas", en: "poems", es: "poemas" },
+                poemas: { pt: "poemas", en: "poems", es: "poemas" },
             };
 
-            function montarLink(destino) {
+            function montarLink(destino, idiomaDestino) {
                 const parametros = new URLSearchParams(window.location.search);
 
                 if (parametros.has("categoria")) {
@@ -321,7 +540,10 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
                     const categoriaTraduzida = categoriasIdioma[categoria];
 
                     if (categoriaTraduzida) {
-                        parametros.set("categoria", categoriaTraduzida);
+                        parametros.set(
+                            "categoria",
+                            categoriaTraduzida[idiomaDestino],
+                        );
                     }
                 }
 
@@ -331,9 +553,11 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
 
             const botaoPT = document.querySelector("#idioma-pt");
             const botaoEN = document.querySelector("#idioma-en");
+            const botaoES = document.querySelector("#idioma-es");
 
-            botaoPT.href = montarLink(rotas.pt);
-            botaoEN.href = montarLink(rotas.en);
+            botaoPT.href = montarLink(rotas.pt, "pt");
+            botaoEN.href = montarLink(rotas.en, "en");
+            botaoES.href = montarLink(rotas.es, "es");
 
             if (document.documentElement.lang === "pt-BR") {
                 botaoPT.addEventListener("click", (evento) => {
@@ -343,6 +567,12 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
 
             if (document.documentElement.lang === "en") {
                 botaoEN.addEventListener("click", (evento) => {
+                    evento.preventDefault();
+                });
+            }
+
+            if (document.documentElement.lang === "es") {
+                botaoES.addEventListener("click", (evento) => {
                     evento.preventDefault();
                 });
             }

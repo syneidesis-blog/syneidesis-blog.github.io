@@ -1,0 +1,345 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const filmes = [
+    {
+        titulo: "Democracia em vertigem (Al filo de la democracia)",
+        diretor: "Petra Costa",
+        poster: "/imagens/filmes/dev.webp",
+        status: "Asistido",
+        avaliacao: 4,
+    },
+    {
+        titulo: "Dead poets society",
+        diretor: "Peter Weir",
+        poster: "/imagens/filmes/dps.webp",
+        status: "Asistido",
+        avaliacao: 5,
+    },
+    {
+        titulo: "Back to the future I",
+        diretor: "Robert Zemeckis",
+        poster: "/imagens/filmes/f1.webp",
+        status: "Asistido",
+        avaliacao: 5,
+    },
+    {
+        titulo: "Back to the future II",
+        diretor: "Robert Zemeckis",
+        poster: "/imagens/filmes/f2.webp",
+        status: "Asistido",
+        avaliacao: 5,
+    },
+    {
+        titulo: "Back to the future III",
+        diretor: "Robert Zemeckis",
+        poster: "/imagens/filmes/f3.webp",
+        status: "Asistido",
+        avaliacao: 3,
+    },
+    {
+        titulo: "Resident Evil",
+        diretor: "Zach Cregger",
+        poster: "/imagens/filmes/re.webp",
+        status: "Asistido",
+        avaliacao: 3.5,
+    },
+    {
+        titulo: "Obsession",
+        diretor: "Curry Barker",
+        poster: "/imagens/filmes/ob.jpg",
+        status: "Asistido",
+        avaliacao: 4,
+    },
+    {
+        titulo: "Cidade de Deus (Ciudad de Dios)",
+        diretor: "Fernando Meirelles",
+        poster: "/imagens/filmes/cdd.webp",
+        status: "Asistido",
+        avaliacao: 5,
+    },
+    {
+        titulo: "Les Derniers Jours d'Emmanuel Kant",
+        diretor: "Philippe Collin",
+        poster: "/imagens/filmes/les.webp",
+        status: "Asistido",
+        avaliacao: 4,
+    },
+    {
+        titulo: "To kill a mockingbird",
+        diretor: "Robert Mulligan",
+        poster: "/imagens/filmes/tk.webp",
+        status: "Asistido",
+        avaliacao: 5,
+    },
+    {
+        titulo: "Белые ночи",
+        diretor: "Ivan Pyryev",
+        poster: "/imagens/filmes/noites.jpg",
+        status: "Asistido",
+        avaliacao: 3.5,
+    },
+    {
+        titulo: "Le Roman de Werther",
+        diretor: "Max Ophüls",
+        poster: "/imagens/filmes/werther.webp",
+        status: "Asistido",
+        avaliacao: 4.5,
+    },
+];
+---
+
+<Base title="Film library | Syneidesis" lang="es">
+    <main class="filmoteca">
+        <nav class="categorias">
+            <button class="ativo" data-filtro="Todos">
+                Todo
+            </button>
+            <button data-filtro="Watched">Vistas</button>
+            <button data-filtro="Watching">Viendo</button>
+            <button data-filtro="Want to watch">Quiero ver</button>
+        </nav>
+
+        <div class="pesquisa">
+            <input
+                type="search"
+                id="pesquisar-filmes"
+                placeholder="Buscar películas o directores..."
+                aria-label="Buscar películas o directores"
+            />
+        </div>
+
+        <section class="estante">
+            <h2>Mi filmoteca</h2>
+
+            <div class="filmes">
+                {filmes.map((filme) => (
+                    <article class="filme" data-status={filme.status}>
+                        <div class="poster-container">
+                            <img
+                                src={filme.poster}
+                                alt={`Poster of ${filme.titulo}`}
+                            />
+                        </div>
+
+                        <div class="informacoes">
+                            <h3>{filme.titulo}</h3>
+                            <p>{filme.diretor}</p>
+
+                            {filme.avaliacao !== null && (
+                                <div
+                                    class="avaliacao"
+                                    aria-label={`Rating: ${filme.avaliacao} out of 5 stars`}
+                                >
+                                    {Array.from({ length: 5 }, (_, i) => {
+                                        const valor = filme.avaliacao - i;
+
+                                        return (
+                                            <span
+                                                class={`estrela ${valor >= 1 ? "preenchida" : valor >= 0.5 ? "meia" : ""}`}
+                                            >
+                                                ★
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            <span>{filme.status}</span>
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </section>
+    </main>
+</Base>
+
+<script>
+    const botoes = document.querySelectorAll(".categorias button");
+    const filmes = document.querySelectorAll(".filme");
+    const pesquisa = document.querySelector("#pesquisar-filmes");
+
+    let filtroAtual = "All";
+
+    function atualizarFilmes() {
+        const termo = pesquisa.value.toLowerCase().trim();
+
+        filmes.forEach((filme) => {
+            const status = filme.getAttribute("data-status");
+            const titulo = filme.querySelector("h3").textContent.toLowerCase();
+            const diretor = filme.querySelector("p").textContent.toLowerCase();
+
+            const correspondeStatus =
+                filtroAtual === "All" || status === filtroAtual;
+
+            const correspondePesquisa =
+                titulo.includes(termo) || diretor.includes(termo);
+
+            filme.hidden = !(correspondeStatus && correspondePesquisa);
+        });
+    }
+
+    botoes.forEach((botao) => {
+        botao.addEventListener("click", () => {
+            filtroAtual = botao.dataset.filtro;
+
+            botoes.forEach((b) => b.classList.remove("ativo"));
+            botao.classList.add("ativo");
+
+            atualizarFilmes();
+        });
+    });
+
+    pesquisa.addEventListener("input", atualizarFilmes);
+</script>
+<style>
+    .filmoteca {
+        max-width: 100%;
+    }
+
+    header {
+        margin-bottom: 2rem;
+    }
+
+    header p {
+        opacity: 0.7;
+    }
+
+    .categorias {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+        border-bottom: 1px solid var(--border-color, #8884);
+        padding-bottom: 1rem;
+    }
+
+    .categorias button {
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        opacity: 0.6;
+    }
+
+    .categorias button:hover,
+    .categorias button.ativo {
+        opacity: 1;
+    }
+
+    .categorias button.ativo {
+        font-weight: bold;
+    }
+
+    .filme[hidden] {
+        display: none;
+    }
+
+    .poster-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 280px;
+        margin-bottom: 8px;
+    }
+
+    .poster-container img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 180px;
+        max-height: 270px;
+        object-fit: contain;
+        border: 4px solid #718b75;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    .filmes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 2rem;
+    }
+
+    .informacoes h3 {
+        font-size: 1.1rem;
+        margin: 0 0 4px;
+    }
+
+    .informacoes {
+        padding-left: 22px;
+    }
+
+    .informacoes p {
+        font-size: 0.95rem;
+        margin: 0 0 4px;
+        opacity: 0.7;
+    }
+
+    .pesquisa {
+        margin-bottom: 2rem;
+    }
+
+    .pesquisa input {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px 12px;
+        background: transparent;
+        border: 1px solid var(--border-color, #8884);
+        border-radius: 5px;
+        color: inherit;
+        font: inherit;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .pesquisa input:focus {
+        border-color: #718b75;
+    }
+
+    .pesquisa input::placeholder {
+        opacity: 0.5;
+    }
+
+    .informacoes > span {
+        display: block;
+        font-size: 0.9rem;
+        margin-top: 3px;
+        opacity: 0.6;
+    }
+
+    .avaliacao {
+        display: flex;
+        gap: 1px;
+        margin: 2px 0;
+    }
+
+    .estrela {
+        font-size: 1.2rem;
+        color: #888;
+        opacity: 0.35;
+        line-height: 1;
+    }
+
+    .estrela.preenchida {
+        color: #d6a84b;
+        opacity: 1;
+    }
+
+    .estrela.meia {
+        background: linear-gradient(90deg, #d6a84b 50%, #888 50%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 1;
+    }
+
+    @media (max-width: 650px) {
+        .poster-container img {
+            max-height: 320px;
+        }
+    }
+</style>
