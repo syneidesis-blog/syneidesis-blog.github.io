@@ -411,7 +411,7 @@ import Base from "../../layouts/Base.astro";
             sessaoAtiva.hidden = false;
             autenticacao.hidden = true;
 
-            usuarioAtual.textContent = `Hello, ${data.user.username || data.user.name}!`;
+            usuarioAtual.textContent = `¡Hola, ${data.user.username || data.user.name}!`;
 
             if (data.user.image) {
                 avatarAtual.src = data.user.image;
