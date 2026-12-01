@@ -10,7 +10,10 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/admin/'),
+      filter: (page) =>
+        !page.includes('/admin/') &&
+        !page.endsWith('/artigo.html/') &&
+        !page.endsWith('/en/article.html/'),
     }),
   ],
 });
