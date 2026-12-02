@@ -76,7 +76,7 @@ import Base from "../../layouts/Base.astro";
         if (categorias.includes(categoria) && slugValido) {
             carregarArtigo(`/en/${categoria}/${texto}.md`);
 
-            const post = `${categoria}/${texto}`;
+            const post = `en/${categoria}/${texto}`;
 
             async function carregarComentarios() {
                 try {
