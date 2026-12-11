@@ -3,6 +3,19 @@ import Base from "../../layouts/Base.astro";
 ---
 
 <Base title="Article | Syneidesis" lang="en">
+    <script is:inline>
+        const parametros = new URLSearchParams(window.location.search);
+        const categoria = parametros.get("categoria");
+        const texto = parametros.get("texto");
+
+        if (texto && /^[a-z0-9-]+$/.test(texto)) {
+            if (categoria === "poems") {
+                window.location.replace(`/en/poems/${texto}/`);
+            } else if (categoria === "articles") {
+                window.location.replace(`/en/articles/${texto}/`);
+            }
+        }
+    </script>
     <article id="conteudo-artigo"></article>
 
     <section id="comentarios">

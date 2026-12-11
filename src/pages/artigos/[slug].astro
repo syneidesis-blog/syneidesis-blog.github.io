@@ -1,0 +1,50 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import { marked } from "marked";
+import Base from "../../layouts/Base.astro";
+import Comentarios from "../../components/Comentarios.astro";
+
+export async function getStaticPaths() {
+    const diretorio = path.join(process.cwd(), "public/artigos");
+    const arquivos = await fs.readdir(diretorio);
+
+    return Promise.all(
+        arquivos
+            .filter((arquivo) => arquivo.endsWith(".md"))
+            .map(async (arquivo) => {
+                const slug = arquivo.replace(/\.md$/, "");
+                const markdown = await fs.readFile(
+                    path.join(diretorio, arquivo),
+                    "utf-8",
+                );
+
+                const html = marked.parse(markdown, { breaks: true });
+                const titulo = markdown.match(/^#\s+(.+)$/m)?.[1] ?? slug;
+
+                const palavras = markdown.trim().split(/\s+/).length;
+                const minutos = Math.max(1, Math.ceil(palavras / 180));
+
+                return {
+                    params: { slug },
+                    props: { html, titulo, minutos },
+                };
+            }),
+    );
+}
+
+const { html, titulo, minutos } = Astro.props;
+---
+
+<Base title={`${titulo} | Syneidesis`} lang="pt">
+    <article id="conteudo-artigo" set:html={html} />
+    <Comentarios post={`pt/artigos/${Astro.params.slug}`} lang="pt" />
+
+    <script define:vars={{ minutos }}>
+        const indicador = document.querySelector("#tempo-leitura");
+
+        if (indicador) {
+            indicador.textContent = `${minutos} min de leitura`;
+        }
+    </script>
+</Base>

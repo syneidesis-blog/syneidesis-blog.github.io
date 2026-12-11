@@ -13,7 +13,8 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/admin/') &&
         !page.endsWith('/artigo.html/') &&
-        !page.endsWith('/en/article.html/'),
+        !page.endsWith('/en/article.html/') &&
+        !page.endsWith('/es/articulo.html/'),
     }),
   ],
 });

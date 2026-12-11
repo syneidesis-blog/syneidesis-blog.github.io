@@ -1,0 +1,59 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import { marked } from "marked";
+import Base from "../../../layouts/Base.astro";
+import Comentarios from "../../../components/Comentarios.astro";
+
+export async function getStaticPaths() {
+    const diretorio = path.join(process.cwd(), "public/en/poems");
+    const arquivos = await fs.readdir(diretorio);
+
+    return Promise.all(
+        arquivos
+            .filter((arquivo) => arquivo.endsWith(".md"))
+            .map(async (arquivo) => {
+                const slug = arquivo.replace(/\.md$/, "");
+                const markdown = await fs.readFile(
+                    path.join(diretorio, arquivo),
+                    "utf-8",
+                );
+
+                const html = marked.parse(markdown, { breaks: true });
+                const titulo = markdown.match(/^#\s+(.+)$/m)?.[1] ?? slug;
+
+                const palavras = markdown.trim().split(/\s+/).length;
+                const minutos = Math.max(1, Math.ceil(palavras / 180));
+
+                return {
+                    params: { slug },
+                    props: { html, titulo, minutos },
+                };
+            }),
+    );
+}
+
+const { html, titulo, minutos } = Astro.props;
+const oldSlugs = {
+    "brazil-love-me-or-leave-me": "brasil-ame",
+    night: "noite",
+    "good-night-dear-werther": "noitew",
+    "pleasures-of-young-werther": "prazeres",
+    antemortem: "ultimo-dia-werther",
+};
+
+const commentSlug = oldSlugs[Astro.params.slug] ?? Astro.params.slug;
+---
+
+<Base title={`${titulo} | Syneidesis`} lang="en">
+    <article id="conteudo-artigo" set:html={html} />
+    <Comentarios post={`en/poems/${commentSlug}`} lang="en" />
+
+    <script define:vars={{ minutos }}>
+        const indicador = document.querySelector("#tempo-leitura");
+
+        if (indicador) {
+            indicador.textContent = `${minutos} min read`;
+        }
+    </script>
+</Base>
