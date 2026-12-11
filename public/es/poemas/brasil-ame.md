@@ -4,35 +4,36 @@
 
 ---
 
-The clamour of the pavilion proclaims my devotion;
-My veins spill blood for thee.
-Your strong hands silence my desire.
-My Brazil, I love you! I love you!
-No one can hold back our youth!
 
-Your scattered flowers enchant me
-My folk were scattered by you,
-There, la, la, la, la
-Stay of love, let us love thee and abide with thee!
-Thy beautiful nature, idolised, encloses us.
-Great maiden, rule us with thy scarlet cloak!
-My Brazil, I love you! I love you!
-To all exiles of thy love, lamentations!
+El clamor del pabellón proclama mi devoción,
+Mis venas derraman sangre por ti,
+Sus fuertes manos silencian mi deseo,
+¡Te quiero, mi Brasil! ¡Te quiero!
+¡Nadie detiene nuestra juventud!
 
-In thy bracing waters, bathe me,
-Oh, what a suffocating lovely love!
-It warms my spirit with its ember,
-Oh, what a hot lovely love!
-I sit beside thee, thy ferrous presence,
-Oh, what a metallic lovely love!
-My Brazil, I love you! I love you!
-Thy passionate ardour annuls me!
+Suas flores arremessadas me enamoram
+Meu povo foi dispersado por você,
+(lá lá lá lá),
+Estada do amor, amemos-te e fiquemos!
+Sua bela natureza, idolatrada, nos enclausura,
+Grande dama, rege-nos com teu manto escarlate!
+Eu te amo, meu Brasil! Eu te amo!
+Aos exilados do vosso amor, lamentações!
 
-Miracle! Years of passion!
-Thy medic patron calms me,
-Thy forces immobilize me,
-My patriotism drives me to madness!
-My Brazil, I love you! I love you!
-Thy nights are more beautiful!
+Das rápidas águas tuas me banho,
+Oh, belo amor sufocante!
+Esquenta-me o espírito com tua brasa
+Oh, belo amor calórico!
+Sento-me a ti, tua ferrosa presença,
+Oh, belo amor metálico!
+Eu te amo, meu Brasil! Eu te amo!
+Seu fervoroso ardor me anula!
 
-APPROVED BY FEDERAL CENSORSHIP AUTHORITIES
+Milagre! Anos de paixão!
+Seu patrono médico me aquieta,
+Suas forças me imobilizam,
+Meu patriotismo me faz loucuras!
+Eu te amo, meu Brasil! Eu te amo!
+Suas noites têm mais beleza!
+
+LIBERADO PELA CENSURA FEDERAL
