@@ -1,0 +1,9 @@
+{
+  "appId": "com.syneidesis.app",
+  "appName": "Syneidesis",
+  "webDir": "dist",
+  "server": {
+    "url": "https://syneidesis.com.br",
+    "cleartext": false
+  }
+}
