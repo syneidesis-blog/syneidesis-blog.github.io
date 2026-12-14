@@ -601,9 +601,51 @@ const busca = parametros.toString() ? `?${parametros.toString()}` : "";
 
                 toggle.setAttribute("aria-expanded", String(!recolhida));
             });
+            // Gestos de toque para a sidebar.
+            let inicioX = 0;
+            let inicioY = 0;
+
+            document.addEventListener("touchstart", (evento) => {
+                inicioX = evento.touches[0].clientX;
+                inicioY = evento.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener("touchend", (evento) => {
+                const fimX = evento.changedTouches[0].clientX;
+                const fimY = evento.changedTouches[0].clientY;
+
+                const deslocamentoX = fimX - inicioX;
+                const deslocamentoY = Math.abs(fimY - inicioY);
+
+                if (deslocamentoY > 60 || Math.abs(deslocamentoX) < 60) return;
+
+                const recolhida = sidebar.classList.contains("recolhida");
+
+                if (deslocamentoX > 0 && inicioX < 40 && recolhida) {
+                    sidebar.classList.remove("recolhida");
+                } else if (deslocamentoX < 0 && !recolhida) {
+                    sidebar.classList.add("recolhida");
+                } else {
+                    return;
+                }
+
+                const novoEstado = sidebar.classList.contains("recolhida");
+                document.body.classList.toggle("menu-recolhido", novoEstado);
+                localStorage.setItem("menuRecolhido", novoEstado);
+                toggle.setAttribute("aria-expanded", String(!novoEstado));
+            }, { passive: true });
         </script>
         <script>
             import "../scripts/push-notifications.js";
+        </script>
+
+        <script is:inline>
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => {
+                    navigator.serviceWorker.register("/sw.js")
+                        .catch(console.error);
+                });
+            }
         </script>
     </body>
 </html>
